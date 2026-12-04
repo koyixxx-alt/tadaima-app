@@ -1,0 +1,62 @@
+/* 乗務員画面：白地に大きな号車と車のイメージ。片手で押せる丸いボタン */
+body{background:var(--white)}
+#app{max-width:520px;margin:0 auto;min-height:100dvh}
+.d-main{padding:calc(var(--s3) + env(safe-area-inset-top)) var(--s5) calc(var(--s7) + env(safe-area-inset-bottom));display:grid;gap:var(--s4)}
+.d-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:48px}
+.d-head .co{font-size:13px;font-weight:700;color:var(--ink-muted)}
+.d-menu{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--brand-mist);color:var(--brand)}
+.d-menu .ico{width:20px;height:20px}
+.d-hero{display:grid;gap:var(--s2)}
+.no-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.no-row h1{font-family:var(--num);font-size:56px;line-height:1;letter-spacing:-.01em}
+.no-row h1 small{font-family:var(--sans);font-size:22px;margin-left:4px;letter-spacing:0}
+.st-pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px 0 12px;border-radius:999px;background:var(--subtle);color:var(--ink-muted);font-weight:700;font-size:14px}
+.st-pill i{width:10px;height:10px;border-radius:50%;background:#8a93a8}
+.st-pill.on{background:var(--ok-soft);color:var(--ok)}
+.st-pill.on i{background:var(--ok);box-shadow:0 0 0 4px rgba(31,122,77,.18)}
+.st-pill.job{background:var(--accent-soft);color:var(--accent-ink)}
+.st-pill.job i{background:var(--accent)}
+.car-art{position:relative;margin:var(--s2) auto 0;padding:var(--s4) var(--s3) 0;width:100%;max-width:290px}
+.car-art svg{position:relative;width:100%;height:auto;display:block}
+.car-art.is-off svg{filter:saturate(.35);opacity:.8}
+.d-start{display:grid;gap:var(--s4);justify-items:stretch;margin-top:var(--s2)}
+.d-start p{font-size:14px;color:var(--ink-muted);line-height:1.7}
+.d-start .btn-text{justify-self:center}
+.btn-xl{min-height:68px;font-size:19px;border-radius:18px;gap:var(--s2)}
+.btn-xl .ico{width:22px;height:22px}
+.d-where{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink-muted)}
+.d-where b{color:var(--ink);font-size:17px}
+.d-where .ico{width:18px;height:18px;color:var(--accent-ink)}
+.d-stats,.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.d-stat{background:var(--brand-mist);border-radius:var(--r-card);padding:var(--s4)}
+.d-stat .k{font-size:12px;font-weight:700;color:var(--ink-muted)}
+.d-stat .v{font-family:var(--num);font-size:28px;font-weight:700;line-height:1.3}
+.d-stat .v small{font-family:var(--sans);font-size:13px;font-weight:700;margin:0 2px}
+.d-stat .s{font-size:12px;color:var(--ink-muted);font-weight:700}
+.d-near{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s3) var(--s4);font-size:13px}
+.d-near span{color:var(--ink-muted);font-weight:700;margin-right:auto}
+.d-near b{font-family:var(--num)}
+.d-note{text-align:center;font-size:13px;color:var(--ink-muted)}
+.d-round{display:flex;justify-content:center;gap:var(--s7);margin-top:var(--s2)}
+.rbtn{display:grid;justify-items:center;gap:var(--s2);font-size:13px;font-weight:700;color:var(--ink)}
+.rbtn span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--white);box-shadow:var(--shadow-2)}
+.rbtn span .ico{width:28px;height:28px}
+.rbtn.end span{background:var(--white);color:var(--brand);border:1.5px solid var(--line);box-shadow:none}
+@media(hover:hover){.rbtn:hover span{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:no-preference){.rbtn span{transition:transform var(--t-fast) var(--ease)}}
+.d-jobs{display:grid;gap:var(--s4)}
+.d-title{font-size:26px}
+.h-sec{font-size:13px;font-weight:700;color:var(--ink-muted);margin:var(--s2) 0 calc(var(--s2)*-1)}
+.d-card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s5)}
+.d-login{min-height:100dvh;display:grid;align-content:start;gap:var(--s5);padding:calc(var(--s5) + env(safe-area-inset-top)) var(--s5) var(--s7)}
+.d-login h1{font-size:28px}
+.d-top{display:flex;align-items:center;justify-content:space-between;padding:var(--s2) 0 var(--s3)}
+.d-top .logo{height:32px;width:auto}
+.role-pill{font-size:13px;font-weight:700;color:var(--ink-muted);background:var(--subtle);border-radius:var(--r-pill);padding:6px 14px}
+.drv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
+.drv{min-height:64px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--white);text-align:left;padding:var(--s2) var(--s3);display:flex;align-items:center;gap:var(--s2)}
+.drv b{display:block;font-size:14px}
+.drv span{font-size:11px;color:var(--ink-muted)}
+.drv:disabled{opacity:.5}
+@media(hover:hover){.drv:hover{border-color:var(--brand-mid)}}
+.stars-s{color:var(--accent-ink);font-weight:700}

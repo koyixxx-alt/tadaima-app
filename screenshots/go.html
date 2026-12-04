@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>screenshot helper</title>
+<script src="../shared/data.js"></script><script src="../shared/core.js"></script>
+<script>
+// スクリーンショット用：?op=o1&car=c_o1_1&admin=1&to=/op/ でログイン状態を作って移動する（デモ専用）
+// ?demo=matched|scheduled|done で、利用者画面の進行状況を作ってから移動する
+const p = new URLSearchParams(location.search);
+if (p.get('clear')) ['op','car','admin'].forEach(k => localStorage.removeItem('tadaima_sess_' + k));
+if (p.get('op')) localStorage.setItem('tadaima_sess_op', JSON.stringify({ opId: p.get('op'), at: Date.now() }));
+if (p.get('admin')) localStorage.setItem('tadaima_sess_admin', JSON.stringify({ at: Date.now() }));
+if (p.get('car')) localStorage.setItem('tadaima_sess_car', JSON.stringify({ carId: p.get('car'), at: Date.now() }));
+(async () => {
+  const demo = p.get('demo');
+  if (demo){
+    const db = T.load(); const car = db.cars.find(c => c.id === 'c_o1_1'); const pos = T.livePos(car);
+    if (car.status !== 'idle') await T.api.setCarStatus('c_o1_1', 'idle');
+    const input = { source:'user', mode:'nominate', nomineeId:'o1', pickup:{ kind:'pin', lat: pos.lat + 0.004, lng: pos.lng + 0.003, address:'和歌山市 友田町4丁目', note:'居酒屋 灯り・2F', floor:'2F', label:'居酒屋 灯り・2F（和歌山市 友田町4丁目）' },
+      dest:{ areaId:'w-east', label:'和歌山市 東部（和歌山駅東・岡崎）', km:6, spread:2.5 }, conds:{ mt:false, lhd:false, cashless:false }, cars:1,
+      vehicle:{ body:'compact', color:'blue', plate:'12-34', model:'フィット', parking:'shop' }, customer:{ phone:'090-1111-2222', kana:'やまだ' },
+      scheduledAt: demo === 'scheduled' ? Date.now() + 45*60000 : null };
+    const r = await T.api.createRequest(input, 'demo' + Date.now());
+    if (demo !== 'scheduled'){
+      await T.api.respond(r.id, 'c_o1_1', 'accept', 'demo-acc' + Date.now());
+      await T.api.message(r.id, 'user', 'お店の前で待っています', 'm1' + Date.now());
+      await T.api.message(r.id, 'car', 'あと5分ほどで着きます', 'm2' + Date.now());
+    }
+    if (demo === 'done'){ await T.api.keyReceived(r.id, 'c_o1_1', 'k' + Date.now()); await T.api.complete(r.id, 'c_o1_1', { distanceKm: 6, fare: 3200, parkingFee: 0, feeReceived: true }, 'd' + Date.now()); await T.api.setCarStatus('c_o1_1', 'idle'); }
+    T.device.set({ active: r.id, history: [r.id, ...T.device.get().history] });
+  }
+  location.replace(p.get('to') || '/');
+})();
+</script>

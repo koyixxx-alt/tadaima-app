@@ -1,0 +1,122 @@
+<!doctype html><meta charset="utf-8"><title>車アイコンの位置計測（開発用）</title>
+<body style="font:12px sans-serif">
+<pre id="out">計測中…</pre>
+<script>
+// 開発用：shared/cars/*.webp（5行×8色）から、各車の切り抜き位置を求める。結果は window.RESULT
+const SHEETS = ['mazda','lexus','bmw','audi','vw','mini','mercedes','daihatsu','subaru','honda','nissan','toyota'];
+const ink = (d, i) => d[i+3] > 20 && (765 - d[i] - d[i+1] - d[i+2]) > 40;
+async function measure(name){
+  const img = new Image(); img.src = '../shared/cars/' + name + '.webp'; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
+  const d = cx.getImageData(0, 0, W, H).data;
+  // 行の帯（5段）
+  const rowCnt = new Array(H).fill(0);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x += 2) if (ink(d, (y*W + x)*4)) rowCnt[y]++;
+  let bands = [], s = -1, gap = 0;
+  for (let y = 0; y < H; y++){
+    if (rowCnt[y] > 4){ if (s < 0) s = y; gap = 0; }
+    else if (s >= 0){ if (++gap > 8){ bands.push([s, y - gap]); s = -1; gap = 0; } }
+  }
+  if (s >= 0) bands.push([s, H - 1]);
+  bands = bands.filter(b => b[1] - b[0] > 40);
+  if (bands.length > 5) bands = bands.sort((a, b) => (b[1]-b[0]) - (a[1]-a[0])).slice(0, 5).sort((a, b) => a[0] - b[0]);
+  const rows = bands.map(([y0, y1]) => {
+    // 列の区切り：8等分の境目の近くで、いちばん空いている列
+    const colCnt = new Array(W).fill(0);
+    for (let x = 0; x < W; x++) for (let y = y0; y <= y1; y += 2) if (ink(d, (y*W + x)*4)) colCnt[x]++;
+    const cuts = [0];
+    for (let k = 1; k < 8; k++){ const c = Math.round(W * k / 8); let best = c, bv = 1e9; for (let x = c - 45; x <= c + 45; x++){ if (colCnt[x] < bv){ bv = colCnt[x]; best = x; } } cuts.push(best); }
+    cuts.push(W - 1);
+    // 区切りの少し外まで見て、つながった塊（車1台）を探す。となりの車のはみ出しは別の塊として外す
+    return cuts.slice(0, 8).map((c0, k) => {
+      const c1 = cuts[k + 1], rx0 = Math.max(0, c0 - 30), rx1 = Math.min(W - 1, c1 + 30), ry0 = Math.max(0, y0 - 6), ry1 = Math.min(H - 1, y1 + 6);
+      const rw = rx1 - rx0 + 1, rh = ry1 - ry0 + 1, lab = new Int32Array(rw * rh);
+      const strong = (x, y) => { const i = (y*W + x)*4; return d[i+3] > 20 && (765 - d[i] - d[i+1] - d[i+2]) > 150; };
+      let best = null, id = 0;
+      for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++){
+        if (lab[y*rw + x] || !strong(rx0 + x, ry0 + y)) continue;
+        id++; const st = [y*rw + x]; lab[y*rw + x] = id; let n = 0, mnX = 1e9, mxX = -1, mnY = 1e9, mxY = -1, sx = 0;
+        while (st.length){ const p = st.pop(), px = p % rw, py = (p - px) / rw; n++; sx += px;
+          if (px < mnX) mnX = px; if (px > mxX) mxX = px; if (py < mnY) mnY = py; if (py > mxY) mxY = py;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const qx = px + dx, qy = py + dy; if (qx < 0 || qy < 0 || qx >= rw || qy >= rh) continue; const q = qy*rw + qx; if (!lab[q] && strong(rx0 + qx, ry0 + qy)){ lab[q] = id; st.push(q); } } }
+        const cxm = rx0 + sx / n;
+        if (cxm >= c0 && cxm <= c1 && (!best || n > best.n)) best = { n, mnX, mxX, mnY, mxY };
+      }
+      // 塊がとなりとつながって広すぎるときは、区切り線で切った範囲に戻す
+      if (true){   // 重なった車がつながるため、区切り線で切った範囲を使う（はみ出しは表示側で左右をぼかして隠す）
+        let mnX = W, mxX = 0, mnY = H, mxY = 0;
+        for (let y = ry0; y <= ry1; y++) for (let x = c0; x <= c1; x++) if (ink(d, (y*W + x)*4)){ if (x < mnX) mnX = x; if (x > mxX) mxX = x; if (y < mnY) mnY = y; if (y > mxY) mxY = y; }
+        best = { mnX: mnX - rx0, mxX: mxX - rx0, mnY: mnY - ry0, mxY: mxY - ry0, cut: true };
+      }
+      // 白い車の淡いふちも入るよう、塊のまわりを少し広げる
+      const p = 4, X = rx0 + best.mnX - p, Y = ry0 + best.mnY - p;
+      return [Math.max(0, X), Math.max(0, Y), Math.min(W - 1, rx0 + best.mxX + p) - Math.max(0, X), Math.min(H - 1, ry0 + best.mxY + p) - Math.max(0, Y)];
+    });
+  });
+  return { W, H, rows };
+}
+// 1台ずつ切り抜いて、背景を透明に・となりの車のはみ出しを消し、同じ大きさのマス（8色×5車種）に並べ直す
+const CW = 270, CH = 200;
+async function pack(name, rows){
+  const img = new Image(); img.src = '../shared/cars/' + name + '.webp'; await img.decode();
+  const out = document.createElement('canvas'); out.width = CW * 8; out.height = CH * 5;
+  const ox = out.getContext('2d');
+  rows.forEach((row, ri) => row.forEach(([x, y, w, h], ci) => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(img, x, y, w, h, 0, 0, w, h);
+    const id = cx.getImageData(0, 0, w, h), d = id.data, sum = (i) => d[i] + d[i+1] + d[i+2];
+    // 外側から白っぽい所を塗りつぶして背景とみなす（車の中の白はふちで囲まれているので残る）
+    const bg = new Uint8Array(w * h), st = [];
+    const push = (px, py) => { const p = py*w + px; if (!bg[p] && sum(p*4) > 690){ bg[p] = 1; st.push(p); } };
+    for (let px = 0; px < w; px++){ push(px, 0); push(px, h - 1); }
+    for (let py = 0; py < h; py++){ push(0, py); push(w - 1, py); }
+    while (st.length){ const p = st.pop(), px = p % w, py = (p - px) / w; if (px > 0) push(px - 1, py); if (px < w - 1) push(px + 1, py); if (py > 0) push(px, py - 1); if (py < h - 1) push(px, py + 1); }
+    // 背景以外の塊に分け、いちばん大きい塊（この車）以外で左右の端に触れているもの（となりの車）を消す
+    // 塊分けは「はっきりした色・濃い色」だけで行う（車の下の淡い影でとなりとつながらないように）
+    const solid = (p) => { const i = p*4, mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]); return !bg[p] && (sum(i) < 560 || mx - mn > 70); };
+    // 細いつながり（となりの車と重なった数ピクセル）を切るため、少し削ってから塊に分ける
+    const S = new Uint8Array(w * h); for (let p = 0; p < w * h; p++) S[p] = solid(p) ? 1 : 0;
+    const E = new Uint8Array(w * h);
+    for (let py = 2; py < h - 2; py++) for (let px = 2; px < w - 2; px++){ let ok = 1; for (let dy = -2; dy <= 2 && ok; dy++) for (let dx = -2; dx <= 2; dx++) if (!S[(py+dy)*w + px + dx]){ ok = 0; break; } E[py*w + px] = ok; }
+    const solidE = (p) => E[p] === 1;
+    const lab = new Int32Array(w * h), comps = []; let n = 0;
+    for (let p = 0; p < w * h; p++){
+      if (!solidE(p) || lab[p]) continue;
+      n++; const s2 = [p]; lab[p] = n; let cnt = 0, edge = false;
+      while (s2.length){ const q = s2.pop(), qx = q % w, qy = (q - qx) / w; cnt++; if (qx <= 8 || qx >= w - 9) edge = true;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const rx = qx + dx, ry = qy + dy; if (rx < 0 || ry < 0 || rx >= w || ry >= h) continue; const r = ry*w + rx; if (solidE(r) && !lab[r]){ lab[r] = n; s2.push(r); } } }
+      comps[n] = { cnt, edge };
+    }
+    let main = 1; for (let k = 1; k <= n; k++) if (comps[k].cnt > comps[main].cnt) main = k;
+    for (let p = 0; p < w * h; p++){
+      const i = p * 4;
+      if (bg[p]){ const a = Math.max(0, Math.min(255, (765 - sum(i)) * 4)); d[i+3] = a < 18 ? 0 : a; }     // ふちは半透明でなめらかに
+      else if (lab[p] && lab[p] !== main && comps[lab[p]].edge) d[i+3] = 0;
+    }
+    // この車（いちばん大きい塊）の左右の端より外にある淡い部分（となりの車の白いボディや影）を消す
+    let mnX = w, mxX = 0;
+    for (let p = 0; p < w * h; p++) if (lab[p] === main){ const px = p % w; if (px < mnX) mnX = px; if (px > mxX) mxX = px; }
+    for (let p = 0; p < w * h; p++){ const px = p % w; if (lab[p] === main) continue; if (px < mnX - 5 || px > mxX + 5) d[p*4 + 3] = 0; }
+    // 消したとなりの車のまわりに残る淡いふちも消す
+    for (let p = 0; p < w * h; p++){ if (lab[p]) continue; const px = p % w, py = (p - px) / w; let near = false;
+      for (let dy = -4; dy <= 4 && !near; dy++) for (let dx = -4; dx <= 4; dx++){ const rx = px + dx, ry = py + dy; if (rx < 0 || ry < 0 || rx >= w || ry >= h) continue; const r = ry*w + rx; if (lab[r] && lab[r] !== main && comps[lab[r]].edge){ near = true; break; } }
+      if (near) d[p*4 + 3] = 0; }
+    cx.putImageData(id, 0, 0);
+    const s = Math.min(1, (CW - 8) / w, (CH - 8) / h);
+    const dw = w * s, dh = h * s;
+    ox.drawImage(cv, ci * CW + (CW - dw) / 2, ri * CH + (CH - dh) - 4, dw, dh);   // 下（タイヤ）をそろえる
+  }));
+  const blob = await new Promise(r => out.toBlob(r, 'image/webp', 0.9));
+  const res = await fetch('http://localhost:5181/?name=' + name + '-clean.webp', { method: 'POST', body: blob });
+  return { name, size: blob.size, ok: res.ok, url: URL.createObjectURL(blob) };
+}
+window.packAll = async () => { const out = []; for (const n of SHEETS) out.push(await pack(n, window.RESULT[n].rows)); return out; };
+(async () => {
+  const res = {};
+  for (const n of SHEETS) res[n] = await measure(n);
+  window.RESULT = res;
+  document.getElementById('out').textContent = Object.entries(res).map(([k, v]) => `${k} ${v.W}x${v.H} rows=${v.rows.length}`).join('\n');
+})();
+</script>

@@ -1,0 +1,198 @@
+/* TADAIMA 共通スタイル — 色・余白・動きはすべてここのトークン経由。ブランドはT2（夜の紺 #17244A ＋ 灯りのオレンジ #FF6A00） */
+:root{
+  --white:#ffffff;
+  --brand-mist:#f5f6fa;
+  --subtle:#edeff5;
+  --brand-soft:#e6e9f2;
+  --brand-mid:#42537d;
+  --brand:#17244a;
+  --ink:#17244a;
+  --brand-deep:#0f1a38;
+  --accent:#ff6a00;
+  --accent-deep:#e65f00;
+  --on-accent:#17244a;
+  --accent-ink:#b34700;
+  --accent-soft:#fff0e5;
+  --ink-muted:#56617a;
+  --line:#dde1ea;
+  --slate:#a6b0c9; --navy-7:#26365f;
+  --ok:#1f7a4d; --ok-soft:#e5f4ec;
+  --warn:#9a4a00; --warn-soft:#fff3e6;
+  --ng:#b3261e; --ng-soft:#fbeaea;
+
+  --sans:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+  --num:"Helvetica Neue",Arial,sans-serif;
+
+  --r-card:16px; --r-btn:12px; --r-pill:999px; --r-sm:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:40px; --s9:56px;
+  --tap:48px;
+  --shadow-1:0 1px 2px rgba(18,27,48,.06),0 2px 8px rgba(18,27,48,.05);
+  --shadow-2:0 2px 6px rgba(18,27,48,.08),0 12px 32px rgba(18,27,48,.12);
+  --shadow-3:0 -4px 24px rgba(18,27,48,.10);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --t-fast:140ms; --t-mid:260ms; --t-slow:480ms;
+  --focus:0 0 0 3px var(--white),0 0 0 5px var(--brand);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-feature-settings:"palt" 1}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{line-height:1.4;font-weight:700;text-wrap:balance;letter-spacing:.02em}
+ul,ol{margin:0;padding:0;list-style:none}
+img,svg{display:block;max-width:100%}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+/* 押下系は長押しメニュー・文字選択を出さない（ホワイトリスト .copyable のみ例外） */
+button,.btn,[data-act],.tile,.chip{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.copyable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+:focus{outline:none}
+:focus-visible{box-shadow:var(--focus);border-radius:var(--r-sm)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.muted{color:var(--ink-muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+
+/* ---------- ボタン ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--tap);padding:0 var(--s5);
+  border-radius:var(--r-btn);font-weight:700;font-size:16px;letter-spacing:.04em;border:1.5px solid transparent;
+  transition:background var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),opacity var(--t-fast);
+  text-decoration:none;position:relative;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn-block{display:flex;width:100%}
+.btn-lg{min-height:60px;font-size:17px;border-radius:14px}
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 0 var(--accent-deep) inset,0 6px 16px rgba(255,106,0,.28)}
+.btn-navy{background:var(--brand);color:var(--white)}
+.btn-ghost{background:var(--white);color:var(--brand);border-color:var(--line)}
+.btn-soft{background:var(--brand-soft);color:var(--brand)}
+.btn-danger{background:var(--white);color:var(--ng);border-color:#e7c3c1}
+.btn-text{min-height:var(--tap);padding:0 var(--s3);color:var(--brand);font-weight:700;border-radius:var(--r-btn)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;pointer-events:none;box-shadow:none}
+.btn.is-busy{pointer-events:none}
+.btn.is-busy::after{content:"";width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite;margin-left:var(--s2)}
+@media(hover:hover){
+  .btn-primary:hover{background:var(--accent-deep)}
+  .btn-navy:hover{background:var(--brand-deep)}
+  .btn-ghost:hover,.btn-text:hover{background:var(--brand-mist)}
+  .btn-soft:hover{background:#dde2ec}
+}
+.icon-btn{width:var(--tap);height:var(--tap);display:inline-grid;place-items:center;border-radius:var(--r-btn);color:var(--brand)}
+@media(hover:hover){.icon-btn:hover{background:var(--brand-mist)}}
+.ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 入力 ---------- */
+.field{display:grid;gap:6px}
+.label{font-size:14px;font-weight:700;color:var(--ink)}
+.label .opt{font-weight:500;color:var(--ink-muted);font-size:12px;margin-left:6px}
+.label .req{font-weight:700;color:var(--accent-ink);font-size:12px;margin-left:6px}
+.input,.select,.textarea{width:100%;min-height:var(--tap);padding:0 var(--s4);border:1.5px solid var(--line);border-radius:var(--r-btn);
+  background:var(--white);font-size:16px;transition:border-color var(--t-fast)}
+.textarea{padding:var(--s3) var(--s4);min-height:96px;resize:vertical;line-height:1.6}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.input::placeholder,.textarea::placeholder{color:#8a93a6}
+.hint{font-size:12px;color:var(--ink-muted)}
+
+/* チップ（単一選択） */
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip{min-height:var(--tap);padding:0 var(--s4);border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--white);
+  font-weight:700;font-size:15px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;transition:all var(--t-fast) var(--ease)}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:var(--brand);color:var(--white);border-color:var(--brand)}
+@media(hover:hover){.chip:hover{border-color:var(--brand-mid)}}
+
+/* トグル */
+.switch{position:relative;width:52px;height:32px;border-radius:var(--r-pill);background:#c9cfda;transition:background var(--t-mid) var(--ease);flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--white);box-shadow:var(--shadow-1);transition:transform var(--t-mid) var(--ease-out)}
+.switch[aria-checked="true"]{background:var(--ok)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+
+/* ---------- 面 ---------- */
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s5)}
+.card-soft{background:var(--brand-mist);border-radius:var(--r-card);padding:var(--s5)}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:var(--r-pill);font-size:12px;font-weight:700;letter-spacing:.04em;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.badge-accent{background:var(--accent-soft);color:var(--accent-ink)}
+.badge-ok{background:var(--ok-soft);color:var(--ok)}
+.badge-ng{background:var(--ng-soft);color:var(--ng)}
+.badge-navy{background:var(--brand);color:var(--white)}
+.divider{height:1px;background:var(--line);border:0;margin:var(--s4) 0}
+.row{display:flex;align-items:center;gap:var(--s3)}
+.between{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.stack{display:grid;gap:var(--s3)}
+.stack-lg{display:grid;gap:var(--s5)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px var(--s4);font-size:14px}
+.kv dt{color:var(--ink-muted)}
+.kv dd{margin:0;text-align:right;font-weight:700}
+
+/* リスト行 */
+.list{border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--white)}
+.li{display:flex;align-items:center;gap:var(--s3);min-height:64px;padding:var(--s3) var(--s4);width:100%;text-align:left;border-bottom:1px solid var(--line);transition:background var(--t-fast)}
+.li:last-child{border-bottom:0}
+.li .li-main{flex:1;min-width:0}
+.li .li-title{font-weight:700;font-size:15px;line-height:1.45}
+.li .li-sub{font-size:13px;color:var(--ink-muted);line-height:1.5}
+.li[aria-pressed="true"]{background:var(--brand-soft)}
+@media(hover:hover){button.li:hover{background:var(--brand-mist)}}
+.chev{color:var(--brand-mid)}
+
+/* ---------- ダイアログ・トースト ---------- */
+.scrim{position:fixed;inset:0;background:rgba(18,27,48,.42);display:grid;place-items:end center;z-index:900;animation:fade var(--t-mid) var(--ease);padding:var(--s4)}
+@media(min-width:600px){.scrim{place-items:center}}
+.dialog{width:min(440px,100%);background:var(--white);border-radius:20px;padding:var(--s6) var(--s5) var(--s5);box-shadow:var(--shadow-2);animation:rise var(--t-mid) var(--ease-out);max-height:calc(100dvh - 32px);overflow:auto}
+.dialog h2{font-size:19px;margin-bottom:var(--s2)}
+.dialog .d-body{color:var(--ink-muted);font-size:15px}
+.dialog .d-actions{display:grid;gap:var(--s2);margin-top:var(--s5)}
+.toasts{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:1000;display:grid;gap:var(--s2);width:min(420px,calc(100% - 24px));pointer-events:none}
+.toast{background:var(--brand);color:var(--white);padding:var(--s3) var(--s4);border-radius:14px;font-size:14px;font-weight:700;box-shadow:var(--shadow-2);animation:drop var(--t-mid) var(--ease-out);display:flex;gap:var(--s3);align-items:flex-start;pointer-events:auto}
+.toast .t-sub{display:block;font-weight:500;opacity:.82;font-size:12px}
+.toast.is-sms{background:var(--white);color:var(--ink);border:1px solid var(--line)}
+.toast.out{animation:fadeout var(--t-mid) var(--ease) forwards}
+
+/* 車両イメージ */
+.car-img{position:relative}
+.car-img svg{width:100%;height:auto}
+.car-img .img-tag{position:absolute;top:4px;left:4px;font-size:11px;font-weight:700;color:#56617a;background:rgba(255,255,255,.92);border:1px solid #dde1ea;border-radius:6px;padding:0 6px;line-height:20px}
+.plate{display:inline-grid;justify-items:center;padding:6px 14px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--white);line-height:1.1}
+.plate .p-top{font-size:12px;font-weight:700;color:var(--ink-muted)}
+.plate .p-big{font-family:var(--num);font-size:40px;font-weight:800;letter-spacing:.06em}
+
+/* 縦固定（横向きのスマホでは案内を出す） */
+.rotate{display:none}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  .rotate{display:grid;position:fixed;inset:0;z-index:2000;background:var(--brand);color:var(--white);place-items:center;text-align:center;font-weight:700;padding:var(--s6)}
+}
+
+/* 動き */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeout{to{opacity:0;transform:translateY(-6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%{transform:scale(.8);opacity:.55}100%{transform:scale(2.4);opacity:0}}
+.enter{animation:rise var(--t-slow) var(--ease-out) both}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}
+
+/* 地図（Leaflet）共通 */
+.leaflet-container{font-family:var(--sans);background:var(--subtle)}
+.map-pin{width:44px;height:52px}
+.map-car{display:grid;justify-items:center;gap:2px;pointer-events:none}
+.map-car .mc-dot{width:34px;height:34px;border-radius:50%;background:var(--brand);display:grid;place-items:center;box-shadow:0 2px 8px rgba(18,27,48,.3);border:2px solid var(--white)}
+.map-car .mc-eta{background:var(--white);color:var(--ink);font-size:11px;font-weight:800;padding:0 6px;border-radius:var(--r-pill);box-shadow:var(--shadow-1);white-space:nowrap;line-height:18px}
+.leaflet-control-attribution{font-size:10px!important}
+
+/* デモ表示 */
+.demo-ribbon{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:800;background:var(--brand);color:var(--white);font-size:11px;font-weight:700;padding:4px 10px;border-radius:var(--r-pill);opacity:.88;pointer-events:none;letter-spacing:.06em}
+.leaflet-tile-pane{filter:saturate(.4) brightness(1.04) contrast(.94)}
+/* ブランド（T2） */
+.brand-lockup,.brand-mark{display:block;height:auto}
+.logo{height:26px;width:auto}
+.logo-sm{height:20px;width:auto}
+.logo-lg{height:34px;width:auto}
+/* スイッチは見た目32pxのまま、押せる範囲を48px以上に広げる */
+.switch::before{content:"";position:absolute;inset:-8px -4px}
+/* 車のアイコン（shared/carpics.js）：白い背景は乗算で消し、左右の端はぼかして隣の車のはみ出しを隠す */
+.car-pic{display:block;width:100%;background-repeat:no-repeat;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 3%,#000 12%,#000 86%,transparent 95%);mask-image:linear-gradient(90deg,transparent 0,transparent 3%,#000 12%,#000 86%,transparent 95%)}

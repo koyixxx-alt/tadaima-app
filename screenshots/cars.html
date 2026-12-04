@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>車のアイコン見本</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>body{margin:0;background:#fff;font-family:var(--sans)}.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2}.bar input{flex:1;min-width:220px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:12px}.g div{border:1px solid var(--line);border-radius:12px;padding:8px}.g p{margin:4px 0 0;font-size:12px;color:var(--ink-muted)}h2{font-size:15px;margin:16px 12px 0}</style>
+<div class="bar"><input class="input" id="q" placeholder="車種を入れて試す（例：ノア、ぷりうす、ジムニー）"><select class="select" id="c" style="width:auto"></select></div>
+<p id="res" style="padding:0 12px;font-weight:700"></p>
+<div id="list"></div>
+<script src="../shared/data.js"></script><script src="../shared/car.js"></script><script src="../shared/carpics.js"></script>
+<script>
+// デザイン確認用（デモ画面には出ない）：メーカー別の全車種と、車種の入力で選ばれる車
+const D = TDATA, c = document.getElementById('c');
+c.innerHTML = D.COLORS.map(x => `<option value="${x.id}" ${x.id === 'blue' ? 'selected' : ''}>${x.name}</option>`).join('');
+function draw(){
+  const col = c.value, q = document.getElementById('q').value;
+  const m = q.trim() && TCar.match(q);
+  document.getElementById('res').innerHTML = m ? `「${q}」→ ${m.makeName} ${m.name}${m.exact ? '' : '（似ている車）'}<div style="max-width:260px">${TCar.pic({ model: q, color: col })}</div>` : '';
+  document.getElementById('list').innerHTML = TCar.MAKERS.map(mk => `<h2>${mk.name}</h2><div class="g">${mk.models.map(md => `<div>${TCar.pic({ model: mk.name + ' ' + md.name, color: col })}<p>${md.name}</p></div>`).join('')}</div>`).join('');
+}
+c.onchange = draw; document.getElementById('q').oninput = draw; draw();
+</script>
